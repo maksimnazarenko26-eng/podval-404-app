@@ -43,10 +43,15 @@ jobs:
           mkdir -p "$SDKROOT"
           yes | sdkmanager --sdk_root="$SDKROOT" --licenses
           sdkmanager --sdk_root="$SDKROOT" "platforms;android-35" "build-tools;35.0.0" "platform-tools"
-          # Buildozer's legacy sdk setup expects sdkmanager under tools/bin.
-          mkdir -p "$SDKROOT/tools/bin"
-          ln -sf "$(command -v sdkmanager)" "$SDKROOT/tools/bin/sdkmanager"
+          # Install full command-line tools into Buildozer SDK root; python-for-android
+          # checks for sdkmanager in cmdline-tools, not only a symlink.
+          SDKMANAGER="$(command -v sdkmanager)"
+          SDKMANAGER_DIR="$(dirname "$SDKMANAGER")"
+          mkdir -p "$SDKROOT/cmdline-tools/latest" "$SDKROOT/tools/bin"
+          cp -a "$SDKMANAGER_DIR/../." "$SDKROOT/cmdline-tools/latest/"
+          ln -sf "$SDKROOT/cmdline-tools/latest/bin/sdkmanager" "$SDKROOT/tools/bin/sdkmanager"
           test -x "$SDKROOT/build-tools/35.0.0/aidl"
+          test -x "$SDKROOT/cmdline-tools/latest/bin/sdkmanager"
           test -x "$SDKROOT/tools/bin/sdkmanager"
           echo "Buildozer SDK is prepared at $SDKROOT"
 
