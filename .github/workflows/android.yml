@@ -41,6 +41,7 @@ jobs:
         run: |
           SDKROOT="$HOME/.buildozer/android/platform/android-sdk"
           mkdir -p "$SDKROOT"
+          yes | sdkmanager --sdk_root="$SDKROOT" --licenses
           sdkmanager --sdk_root="$SDKROOT" "platforms;android-35" "build-tools;35.0.0" "platform-tools"
           test -x "$SDKROOT/build-tools/35.0.0/aidl"
           echo "Buildozer SDK is prepared at $SDKROOT"
