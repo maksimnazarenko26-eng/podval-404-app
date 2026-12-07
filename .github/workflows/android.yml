@@ -8,6 +8,9 @@ on:
 jobs:
   build:
     runs-on: ubuntu-22.04
+    env:
+      ANDROIDSDK: ${{ github.workspace }}/.buildozer/android/platform/android-sdk
+      ANDROID_HOME: ${{ github.workspace }}/.buildozer/android/platform/android-sdk
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -28,9 +31,6 @@ jobs:
         with:
           packages: 'platform-tools'
 
-      - name: Install stable Android SDK packages
-        run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
-
       - name: Install Buildozer dependencies
         run: |
           sudo apt-get update
@@ -39,6 +39,11 @@ jobs:
             cmake libffi-dev libssl-dev
           python -m pip install --upgrade pip
           pip install buildozer cython==0.29.36
+
+      - name: Prepare Buildozer Android SDK
+        run: |
+          mkdir -p "$ANDROIDSDK"
+          sdkmanager --sdk_root="$ANDROIDSDK" "platforms;android-35" "build-tools;35.0.0" "platform-tools"
 
       - name: Build debug APK
         run: buildozer android debug
