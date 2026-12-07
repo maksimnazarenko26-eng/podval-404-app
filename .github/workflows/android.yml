@@ -8,9 +8,6 @@ on:
 jobs:
   build:
     runs-on: ubuntu-22.04
-    env:
-      ANDROIDSDK: ${{ github.workspace }}/.buildozer/android/platform/android-sdk
-      ANDROID_HOME: ${{ github.workspace }}/.buildozer/android/platform/android-sdk
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -40,10 +37,13 @@ jobs:
           python -m pip install --upgrade pip
           pip install buildozer cython==0.29.36
 
-      - name: Prepare Buildozer Android SDK
+      - name: Prepare SDK in Buildozer default location
         run: |
-          mkdir -p "$ANDROIDSDK"
-          sdkmanager --sdk_root="$ANDROIDSDK" "platforms;android-35" "build-tools;35.0.0" "platform-tools"
+          SDKROOT="$HOME/.buildozer/android/platform/android-sdk"
+          mkdir -p "$SDKROOT"
+          sdkmanager --sdk_root="$SDKROOT" "platforms;android-35" "build-tools;35.0.0" "platform-tools"
+          test -x "$SDKROOT/build-tools/35.0.0/aidl"
+          echo "Buildozer SDK is prepared at $SDKROOT"
 
       - name: Build debug APK
         run: buildozer android debug
