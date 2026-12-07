@@ -15,6 +15,9 @@ android.archs = arm64-v8a, armeabi-v7a
 android.accept_sdk_license = True
 android.skip_update = True
 
+# Use python-for-android develop to avoid the known pip capture_logging bug in master
+p4a.branch = develop
+
 [buildozer]
 log_level = 2
 warn_on_root = 1
