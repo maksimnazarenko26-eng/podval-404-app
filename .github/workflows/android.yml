@@ -69,14 +69,9 @@ jobs:
           test -n "$APK"
           SDKROOT="$HOME/.buildozer/android/platform/android-sdk"
           BUILD_TOOLS="$SDKROOT/build-tools/35.0.0"
-          keytool -genkeypair -v -keystore "$RUNNER_TEMP/debug.keystore" \\
-            -storepass android -keypass android -alias androiddebugkey \\
-            -keyalg RSA -keysize 2048 -validity 10000 \\
-            -dname "CN=Android Debug,O=Android,C=US"
+          keytool -genkeypair -v -keystore "$RUNNER_TEMP/debug.keystore" -storepass android -keypass android -alias androiddebugkey -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
           "$BUILD_TOOLS/zipalign" -f -p 4 "$APK" "$RUNNER_TEMP/aligned.apk"
-          "$BUILD_TOOLS/apksigner" sign --ks "$RUNNER_TEMP/debug.keystore" \\
-            --ks-pass pass:android --key-pass pass:android \\
-            --ks-key-alias androiddebugkey "$RUNNER_TEMP/aligned.apk"
+          "$BUILD_TOOLS/apksigner" sign --ks "$RUNNER_TEMP/debug.keystore" --ks-pass pass:android --key-pass pass:android --ks-key-alias androiddebugkey "$RUNNER_TEMP/aligned.apk"
           "$BUILD_TOOLS/apksigner" verify --verbose "$RUNNER_TEMP/aligned.apk"
           cp "$RUNNER_TEMP/aligned.apk" "$APK"
 
