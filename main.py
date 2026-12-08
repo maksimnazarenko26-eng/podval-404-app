@@ -31,19 +31,43 @@ class GameWorld(Widget):
         if w <= 0 or h <= 0:
             return
         with self.canvas:
-            # Dark, empty city ground.
-            Color(.035, .035, .04, 1)
+            # Asphalt, sidewalks and a recognizable grid of city streets.
+            Color(.075, .085, .095, 1)
             Rectangle(pos=(x, y), size=(w, h))
-            # Distant buildings and broken street outlines.
-            Color(.10, .10, .12, 1)
-            Rectangle(pos=(x + w*.04, y + h*.62), size=(w*.19, h*.30))
-            Rectangle(pos=(x + w*.29, y + h*.70), size=(w*.16, h*.22))
-            Rectangle(pos=(x + w*.69, y + h*.66), size=(w*.25, h*.26))
-            Rectangle(pos=(x + w*.08, y + h*.20), size=(w*.22, h*.20))
-            Rectangle(pos=(x + w*.72, y + h*.18), size=(w*.18, h*.24))
-            Color(.17, .17, .19, 1)
-            Line(points=[x+w*.02, y+h*.53, x+w*.98, y+h*.53], width=1.2)
-            Line(points=[x+w*.52, y+h*.10, x+w*.52, y+h*.93], width=1.2)
+            Color(.14, .15, .16, 1)
+            Rectangle(pos=(x+w*.08,y),size=(w*.18,h))
+            Rectangle(pos=(x+w*.42,y),size=(w*.16,h))
+            Rectangle(pos=(x+w*.75,y),size=(w*.17,h))
+            Rectangle(pos=(x,y+h*.43),size=(w,h*.18))
+            Color(.20,.20,.19,1)
+            Line(points=[x,y+h*.52,x+w,y+h*.52],width=1)
+            Line(points=[x+w*.50,y,x+w*.50,y+h],width=1)
+            # Buildings with varied silhouettes, roofs and warm/cool windows.
+            buildings=[(.02,.66,.12,.30),(.16,.70,.09,.26),(.30,.64,.10,.32),(.56,.69,.13,.27),(.70,.62,.11,.34),(.86,.70,.12,.26),(.02,.08,.10,.27),(.30,.08,.10,.28),(.57,.08,.12,.27),(.86,.08,.11,.28)]
+            for i,(bx,by,bw,bh) in enumerate(buildings):
+                shade=.12+(i%3)*.025
+                Color(shade,shade+.015,shade+.035,1)
+                Rectangle(pos=(x+w*bx,y+h*by),size=(w*bw,h*bh))
+                Color(.24,.25,.28,1)
+                Line(rectangle=(x+w*bx,y+h*by,w*bw,h*bh),width=1)
+                # Lit windows in amber, teal and muted rose.
+                for row in range(2,6):
+                    for col in range(1,4):
+                        if (row+col+i)%3==0:
+                            Color(.78,.48,.20,1)
+                        elif (row*col+i)%4==0:
+                            Color(.22,.55,.58,1)
+                        else:
+                            Color(.22,.24,.28,1)
+                        Rectangle(pos=(x+w*(bx+bw*col/4),y+h*(by+bh*row/7)),size=(w*bw*.09,h*bh*.07))
+            # Sidewalk markings and broken lane dashes.
+            Color(.34,.34,.31,1)
+            for k in range(7):
+                Rectangle(pos=(x+w*(.34+k*.045),y+h*.505),size=(w*.022,h*.012))
+            Color(.12,.35,.37,1)
+            Line(points=[x+w*.04,y+h*.58,x+w*.12,y+h*.58],width=2)
+            Color(.45,.18,.20,1)
+            Line(points=[x+w*.78,y+h*.40,x+w*.94,y+h*.40],width=2)
             # Player marker.
             px = x + w*self.player_x
             py = y + h*self.player_y
@@ -110,18 +134,19 @@ class Podval404App(App):
             self.game_bg = Rectangle(pos=self.game_screen.pos, size=self.game_screen.size)
         self.game_screen.bind(pos=self._update_game_bg, size=self._update_game_bg)
 
-        self.world = GameWorld(size_hint=(1,.78), pos_hint={"x":0,"top":1})
+        self.world = GameWorld(size_hint=(1,1), pos_hint={"x":0,"y":0})
         self.game_screen.add_widget(self.world)
         self.game_screen.add_widget(Label(text="ГОРОД\\n[пустая тестовая локация]", markup=True,
-            font_size="16sp", color=(.55,.55,.58,1), size_hint=(.5,.12),
-            pos_hint={"x":.03,"top":.98}))
+            font_size="14sp", color=(.65,.68,.72,1), size_hint=(.28,.10),
+            pos_hint={"x":.02,"top":.97}))
 
-        controls = FloatLayout(size_hint=(1,.25), pos_hint={"x":0,"y":0})
-        self.add_move_button(controls, "↑", .5, .68, 0, .045)
-        self.add_move_button(controls, "←", .30, .38, -.045, 0)
-        self.add_move_button(controls, "↓", .5, .08, 0, -.045)
-        self.add_move_button(controls, "→", .70, .38, .045, 0)
-        back = Button(text="НАЗАД", size_hint=(.24,.22), pos_hint={"right":.97,"top":.96},
+        controls = FloatLayout(size_hint=(1,1), pos_hint={"x":0,"y":0})
+        # Compact movement pad tucked into the lower-left corner.
+        self.add_move_button(controls, "↑", .105, .155, 0, .035)
+        self.add_move_button(controls, "←", .055, .085, -.035, 0)
+        self.add_move_button(controls, "↓", .105, .025, 0, -.035)
+        self.add_move_button(controls, "→", .155, .085, .035, 0)
+        back = Button(text="НАЗАД", size_hint=(.13,.09), pos_hint={"right":.98,"top":.96},
             font_size="13sp", color=(.78,.78,.8,1), background_normal="",
             background_color=(.10,.10,.12,1))
         back.bind(on_release=self.return_to_menu)
@@ -131,7 +156,7 @@ class Podval404App(App):
         self.root.add_widget(self.game_screen)
 
     def add_move_button(self, parent, caption, cx, cy, dx, dy):
-        btn = Button(text=caption, size_hint=(.19,.30),
+        btn = Button(text=caption, size_hint=(.075,.075),
             pos_hint={"center_x":cx,"center_y":cy}, font_size="24sp",
             color=(.82,.82,.85,1), background_normal="", background_down="",
             background_color=(.12,.12,.14,1))
