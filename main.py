@@ -278,18 +278,16 @@ class GameWorld(Widget):
             Color(.22,.24,.26,.045)
             Rectangle(pos=(x,y+h*.56),size=(w,h*.12))
 
-            # Player marker: dark shadow, body, coat accent and ring.
+            # Player marker: compact figure without the surrounding circle.
             px=x+w*self.player_x; py=y+h*self.player_y
             Color(.012,.015,.02,.85)
-            Ellipse(pos=(px-w*.027,py-h*.030),size=(w*.054,h*.027))
+            Ellipse(pos=(px-w*.022,py-h*.025),size=(w*.044,h*.020))
             Color(.56,.60,.63,1)
-            Ellipse(pos=(px-w*.018,py-h*.018),size=(w*.036,h*.036))
+            Ellipse(pos=(px-w*.014,py-h*.014),size=(w*.028,h*.028))
             Color(.10,.13,.16,1)
-            Ellipse(pos=(px-w*.012,py-h*.012),size=(w*.024,h*.024))
+            Ellipse(pos=(px-w*.009,py-h*.009),size=(w*.018,h*.018))
             Color(.38,.20,.16,1)
-            Rectangle(pos=(px-w*.008,py-h*.014),size=(w*.016,h*.018))
-            Color(.35,.38,.40,.75)
-            Line(circle=(px,py,w*.033),width=1)
+            Rectangle(pos=(px-w*.008,py-h*.016),size=(w*.016,h*.018))
 
 
 
