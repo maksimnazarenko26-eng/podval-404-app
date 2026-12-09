@@ -39,76 +39,175 @@ class GameWorld(Widget):
         if w <= 0 or h <= 0:
             return
         with self.canvas:
-            # Asphalt base and intersecting streets.
-            Color(.065, .075, .085, 1)
-            Rectangle(pos=(x,y), size=(w,h))
-            Color(.13,.14,.15,1)
-            Rectangle(pos=(x+w*.08,y),size=(w*.18,h))
-            Rectangle(pos=(x+w*.42,y),size=(w*.16,h))
-            Rectangle(pos=(x+w*.75,y),size=(w*.17,h))
-            Rectangle(pos=(x,y+h*.43),size=(w,h*.18))
-            Color(.20,.20,.19,1)
-            Line(points=[x,y+h*.52,x+w,y+h*.52],width=1)
-            Line(points=[x+w*.50,y,x+w*.50,y+h],width=1)
-            # Broken road dashes, cracks, drains and puddles.
-            Color(.34,.34,.31,1)
-            for k in range(9):
-                Rectangle(pos=(x+w*(.32+k*.045),y+h*.505),size=(w*.018,h*.009))
-            Color(.10,.12,.13,1)
-            for pts in [(.12,.20,.17,.23),(.62,.30,.68,.27),(.81,.76,.86,.73),(.21,.57,.25,.60)]:
-                Line(points=[x+w*pts[0],y+h*pts[1],x+w*pts[2],y+h*pts[3]],width=1.2)
-            Color(.08,.22,.24,1)
-            Ellipse(pos=(x+w*.19,y+h*.37),size=(w*.055,h*.018))
-            Ellipse(pos=(x+w*.68,y+h*.60),size=(w*.04,h*.012))
-            # Building silhouettes with window lights.
-            buildings=[(.02,.66,.12,.30),(.16,.70,.09,.26),(.30,.64,.10,.32),(.56,.69,.13,.27),(.70,.62,.11,.34),(.86,.70,.12,.26),(.02,.08,.10,.27),(.30,.08,.10,.28),(.57,.08,.12,.27),(.86,.08,.11,.28)]
-            for i,(bx,by,bw,bh) in enumerate(buildings):
-                shade=.12+(i%3)*.025
-                Color(shade,shade+.015,shade+.035,1)
+            # Deep blue-black night sky and distant haze.
+            Color(.018, .025, .038, 1)
+            Rectangle(pos=(x, y), size=(w, h))
+            Color(.035, .045, .060, 1)
+            Rectangle(pos=(x, y+h*.72), size=(w, h*.28))
+            Color(.055, .065, .075, .55)
+            Rectangle(pos=(x, y+h*.48), size=(w, h*.10))
+
+            # City blocks: layered facades, rooftop silhouettes, ledges and windows.
+            blocks = [
+                (.015,.69,.115,.28),(.145,.73,.105,.24),(.275,.67,.105,.30),
+                (.535,.70,.115,.27),(.675,.66,.115,.31),(.825,.72,.145,.25),
+                (.015,.075,.105,.27),(.145,.065,.115,.29),(.275,.075,.105,.27),
+                (.535,.07,.12,.28),(.675,.065,.115,.29),(.825,.075,.145,.27)
+            ]
+            for i,(bx,by,bw,bh) in enumerate(blocks):
+                # building shadow and main wall
+                Color(.025,.030,.040,1)
+                Rectangle(pos=(x+w*(bx-.008),y+h*(by-.012)),size=(w*(bw+.016),h*(bh+.018)))
+                wall = [(.075,.085,.10),(.09,.085,.09),(.065,.075,.09),(.105,.095,.10)][i%4]
+                Color(*wall,1)
                 Rectangle(pos=(x+w*bx,y+h*by),size=(w*bw,h*bh))
-                Color(.24,.25,.28,1)
-                Line(rectangle=(x+w*bx,y+h*by,w*bw,h*bh),width=1)
-                for row in range(2,6):
-                    for col in range(1,4):
-                        if (row+col+i)%3==0:
-                            Color(.78,.48,.20,1)
-                        elif (row*col+i)%4==0:
-                            Color(.22,.55,.58,1)
+                # facade side panel, subtle roof lip and horizontal floor bands
+                Color(.045,.05,.065,1)
+                Rectangle(pos=(x+w*(bx+bw*.78),y+h*by),size=(w*bw*.22,h*bh))
+                Color(.16,.17,.19,1)
+                Rectangle(pos=(x+w*(bx-.006),y+h*(by+bh-.012)),size=(w*(bw+.012),h*.012))
+                Color(.13,.14,.16,.8)
+                for band in range(1,5):
+                    Line(points=[x+w*bx,y+h*(by+bh*band/5),x+w*(bx+bw),y+h*(by+bh*band/5)],width=.7)
+                # windows, alternating cold dark glass and occasional amber light
+                for row in range(5):
+                    for col in range(4):
+                        wx=bx+bw*(.12+col*.205)
+                        wy=by+bh*(.13+row*.155)
+                        if (i*7+row*3+col*5)%7 in (0,1):
+                            Color(.55,.31,.13,1)
+                        elif (i+row+col)%5==0:
+                            Color(.20,.38,.43,1)
                         else:
-                            Color(.22,.24,.28,1)
-                        Rectangle(pos=(x+w*(bx+bw*col/4),y+h*(by+bh*row/7)),size=(w*bw*.09,h*bh*.07))
-            # The house: roof, doorway, steps and a dim porch lamp.
-            hx=x+w*.30; hy=y+h*.64; hw=w*.10; hh=h*.32
-            Color(.24,.17,.16,1)
-            Line(points=[hx-w*.012,hy+hh,hx+hw*.5,hy+hh+h*.045,hx+hw+w*.012,hy+hh],width=2)
-            Color(.08,.075,.08,1)
-            Rectangle(pos=(hx+hw*.37,hy),size=(hw*.26,hh*.27))
-            Color(.55,.30,.12,1)
-            Ellipse(pos=(hx+hw*.78,hy+hh*.29),size=(w*.012,h*.018))
-            Color(.68,.42,.18,.22)
-            Ellipse(pos=(hx+hw*.68,hy+hh*.25),size=(w*.055,h*.06))
-            Color(.28,.27,.25,1)
-            Rectangle(pos=(hx+hw*.25,hy-h*.018),size=(hw*.5,h*.018))
-            # Street lamps and soft light pools.
-            for lx,ly in [(.22,.38),(.77,.58),(.48,.30),(.91,.43)]:
-                Color(.20,.20,.19,1)
-                Line(points=[x+w*lx,y+h*ly,x+w*lx,y+h*(ly+.10)],width=1.4)
-                Color(.82,.58,.27,1)
-                Ellipse(pos=(x+w*lx-w*.006,y+h*(ly+.10)-h*.006),size=(w*.012,h*.012))
-                Color(.65,.42,.18,.08)
-                Ellipse(pos=(x+w*lx-w*.035,y+h*ly-h*.012),size=(w*.07,h*.035))
-            # Small rubbish bins along the sidewalk.
+                            Color(.025,.045,.065,1)
+                        Rectangle(pos=(x+w*wx,y+h*wy),size=(w*bw*.105,h*bh*.085))
+                        Color(.18,.20,.22,.8)
+                        Line(rectangle=(x+w*wx,y+h*wy,w*bw*.105,h*bh*.085),width=.55)
+                # rooftop antennas / vents
+                Color(.11,.12,.14,1)
+                Line(points=[x+w*(bx+bw*.30),y+h*(by+bh),x+w*(bx+bw*.30),y+h*(by+bh+.025)],width=1)
+                Rectangle(pos=(x+w*(bx+bw*.55),y+h*(by+bh+.005)),size=(w*bw*.13,h*.018))
+
+            # Street asphalt with intersecting roads and worn lane markings.
+            Color(.055,.065,.072,1)
+            Rectangle(pos=(x,y),size=(w,h))
+            Color(.085,.095,.10,1)
+            Rectangle(pos=(x+w*.075,y),size=(w*.19,h))
+            Rectangle(pos=(x+w*.405,y),size=(w*.19,h))
+            Rectangle(pos=(x+w*.735,y),size=(w*.19,h))
+            Rectangle(pos=(x,y+h*.405),size=(w,h*.19))
+            # sidewalks and curb strips
+            Color(.19,.19,.18,1)
+            for sx in [.075,.265,.405,.595,.735,.925]:
+                Rectangle(pos=(x+w*(sx-.008),y),size=(w*.008,h))
+                Rectangle(pos=(x+w*(sx),y),size=(w*.006,h))
+            Rectangle(pos=(x,y+h*.397),size=(w,h*.008))
+            Rectangle(pos=(x,y+h*.595),size=(w,h*.008))
+            Color(.27,.27,.25,.7)
+            Line(points=[x,y+h*.50,x+w,y+h*.50],width=1)
+            Line(points=[x+w*.50,y,x+w*.50,y+h],width=1)
+            # faded dashed markings
+            Color(.34,.32,.27,.48)
+            for k in range(12):
+                Rectangle(pos=(x+w*(.31+k*.032),y+h*.496),size=(w*.014,h*.006))
+            # asphalt scars, cracks and patchwork
+            Color(.025,.032,.038,1)
+            cracks=[(.12,.20,.16,.235),(.61,.31,.67,.28),(.80,.76,.86,.72),(.20,.56,.25,.60),(.47,.16,.51,.20),(.70,.45,.74,.42),(.34,.84,.38,.80)]
+            for ax,ay,bx,by in cracks:
+                Line(points=[x+w*ax,y+h*ay,x+w*((ax+bx)*.5),y+h*((ay+by)*.5),x+w*bx,y+h*by],width=1.15)
+            Color(.11,.13,.14,1)
+            for px,py,pw,ph in [(.11,.24,.035,.014),(.59,.22,.045,.018),(.79,.68,.04,.013),(.37,.59,.03,.012),(.50,.80,.05,.016)]:
+                Rectangle(pos=(x+w*px,y+h*py),size=(w*pw,h*ph))
+
+            # Rain puddles: layered reflections, muted and uneven.
+            for px,py,pw,ph in [(.18,.36,.075,.025),(.64,.61,.06,.018),(.82,.31,.045,.014),(.43,.72,.052,.018)]:
+                Color(.025,.075,.09,.72)
+                Ellipse(pos=(x+w*px,y+h*py),size=(w*pw,h*ph))
+                Color(.22,.32,.34,.30)
+                Line(ellipse=(x+w*px,y+h*py,w*pw,h*ph),width=.7)
+                Color(.28,.38,.40,.22)
+                Line(points=[x+w*(px+pw*.18),y+h*(py+ph*.60),x+w*(px+pw*.55),y+h*(py+ph*.72)],width=.7)
+
+            # Small deserted house landmark with a layered roof, siding and warm porch glow.
+            hx=x+w*.30; hy=y+h*.635; hw=w*.105; hh=h*.315
+            # glow cast around porch
+            Color(.72,.39,.14,.07)
+            Ellipse(pos=(hx+hw*.38,hy+hh*.18),size=(w*.09,h*.13))
+            Color(.11,.085,.08,1)
+            Rectangle(pos=(hx-w*.008,hy-h*.008),size=(hw+w*.016,hh+h*.012))
+            Color(.20,.16,.15,1)
+            Rectangle(pos=(hx,hy),size=(hw,hh))
+            # roof shape and roof shadow
+            Color(.055,.045,.05,1)
+            Line(points=[hx-w*.018,hy+hh,hx+hw*.50,hy+hh+h*.075,hx+hw+w*.018,hy+hh],width=3)
+            Color(.24,.13,.13,1)
+            Line(points=[hx-w*.012,hy+hh,hx+hw*.50,hy+hh+h*.060,hx+hw+w*.012,hy+hh],width=2)
+            # siding strokes
+            Color(.29,.22,.20,.65)
+            for sl in range(1,7):
+                Line(points=[hx+w*.006,hy+hh*sl/7,hx+hw-w*.006,hy+hh*sl/7],width=.6)
+            # windows and door
+            Color(.025,.04,.05,1)
+            Rectangle(pos=(hx+hw*.12,hy+hh*.48),size=(hw*.23,hh*.22))
+            Rectangle(pos=(hx+hw*.65,hy+hh*.48),size=(hw*.23,hh*.22))
+            Color(.28,.43,.45,1)
+            Line(rectangle=(hx+hw*.12,hy+hh*.48,hw*.23,hh*.22),width=1)
+            Line(points=[hx+hw*.235,hy+hh*.48,hx+hw*.235,hy+hh*.70],width=.7)
+            Line(rectangle=(hx+hw*.65,hy+hh*.48,hw*.23,hh*.22),width=1)
+            Color(.065,.055,.055,1)
+            Rectangle(pos=(hx+hw*.37,hy),size=(hw*.26,hh*.34))
+            Color(.62,.35,.14,1)
+            Ellipse(pos=(hx+hw*.56,hy+hh*.16),size=(w*.006,h*.009))
+            # porch step and lamp
+            Color(.24,.23,.22,1)
+            Rectangle(pos=(hx+hw*.25,hy-h*.018),size=(hw*.50,h*.018))
+            Color(.82,.52,.22,1)
+            Ellipse(pos=(hx+hw*.82,hy+hh*.32),size=(w*.012,h*.018))
+            Color(.85,.52,.20,.12)
+            Ellipse(pos=(hx+hw*.68,hy+hh*.24),size=(w*.045,h*.06))
+
+            # Lamp posts with stacked halo pools and a cold rim.
+            for lx,ly in [(.22,.38),(.77,.58),(.48,.30),(.91,.43),(.12,.62)]:
+                Color(.11,.12,.13,1)
+                Line(points=[x+w*lx,y+h*ly,x+w*lx,y+h*(ly+.105)],width=2)
+                Line(points=[x+w*lx,y+h*(ly+.105),x+w*(lx+.018),y+h*(ly+.115)],width=1.2)
+                Color(.72,.48,.22,.045)
+                Ellipse(pos=(x+w*lx-w*.065,y+h*(ly-.025)),size=(w*.13,h*.07))
+                Color(.72,.48,.22,.075)
+                Ellipse(pos=(x+w*lx-w*.035,y+h*(ly+.085)),size=(w*.07,h*.045))
+                Color(.88,.62,.30,1)
+                Ellipse(pos=(x+w*lx-w*.006,y+h*(ly+.105)-h*.006),size=(w*.012,h*.012))
+
+            # Street furniture: bins, bollards, abandoned crate.
             for bx,by in [(.25,.40),(.73,.62),(.83,.35)]:
-                Color(.10,.13,.14,1)
-                Rectangle(pos=(x+w*bx,y+h*by),size=(w*.025,h*.035))
-                Color(.24,.28,.29,1)
-                Line(points=[x+w*bx,y+h*by+h*.035,x+w*(bx+.025),y+h*by+h*.035],width=1)
-            # Player marker.
+                Color(.035,.045,.05,1)
+                Rectangle(pos=(x+w*bx,y+h*by),size=(w*.026,h*.038))
+                Color(.16,.19,.20,1)
+                Rectangle(pos=(x+w*(bx-.002),y+h*(by+.034)),size=(w*.030,h*.005))
+                Color(.22,.24,.25,.8)
+                Line(points=[x+w*(bx+.008),y+h*by,x+w*(bx+.008),y+h*(by+.032)],width=.6)
+            Color(.08,.07,.065,1)
+            Rectangle(pos=(x+w*.57,y+h*.39),size=(w*.028,h*.024))
+            Color(.20,.17,.14,1)
+            Line(rectangle=(x+w*.57,y+h*.39,w*.028,h*.024),width=.8)
+
+            # Thin atmospheric fog veil keeps the scene moody.
+            Color(.10,.13,.16,.10)
+            Rectangle(pos=(x,y+h*.34),size=(w,h*.30))
+
+            # Player marker: dark shadow, body, coat accent and ring.
             px=x+w*self.player_x; py=y+h*self.player_y
-            Color(.72,.72,.75,1)
-            Ellipse(pos=(px-w*.025,py-h*.025),size=(w*.05,h*.05))
-            Color(.28,.28,.30,1)
-            Line(circle=(px,py,w*.032),width=1)
+            Color(.012,.015,.02,.85)
+            Ellipse(pos=(px-w*.027,py-h*.030),size=(w*.054,h*.027))
+            Color(.56,.60,.63,1)
+            Ellipse(pos=(px-w*.018,py-h*.018),size=(w*.036,h*.036))
+            Color(.10,.13,.16,1)
+            Ellipse(pos=(px-w*.012,py-h*.012),size=(w*.024,h*.024))
+            Color(.38,.20,.16,1)
+            Rectangle(pos=(px-w*.008,py-h*.014),size=(w*.016,h*.018))
+            Color(.35,.38,.40,.75)
+            Line(circle=(px,py,w*.033),width=1)
+
 
 
 class Podval404App(App):
