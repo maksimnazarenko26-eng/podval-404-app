@@ -20,18 +20,49 @@ class GameWorld(Widget):
         self.player_y = .48
         self.house_x = .35
         self.house_y = .80
+        # Collision/proximity rectangles correspond to the visible apartment blocks
+        # and the small landmark house on the map (normalized coordinates).
+        self.buildings = [
+            (.006,.625,.062,.315),(.612,.625,.108,.315),(.934,.625,.060,.315),
+            (.006,.055,.062,.315),(.278,.055,.108,.315),(.612,.055,.108,.315),(.934,.055,.060,.315),
+            (.292,.635,.105,.315)
+        ]
         self.bind(pos=self.redraw, size=self.redraw)
         self.redraw()
 
+    def _blocked(self, px, py):
+        # A small player radius plus a gap keeps the character outside walls.
+        margin = .018
+        for bx, by, bw, bh in self.buildings:
+            if (bx-margin <= px <= bx+bw+margin and
+                    by-margin <= py <= by+bh+margin):
+                return True
+        return False
+
     def move_player(self, dx, dy):
-        self.player_x = max(.04, min(.96, self.player_x + dx))
-        self.player_y = max(.06, min(.94, self.player_y + dy))
+        nx = max(.025, min(.975, self.player_x + dx))
+        ny = max(.035, min(.965, self.player_y + dy))
+        # Axis-separated collision permits sliding along building walls.
+        if not self._blocked(nx, self.player_y):
+            self.player_x = nx
+        if not self._blocked(self.player_x, ny):
+            self.player_y = ny
         self.redraw()
         if hasattr(App.get_running_app(), "refresh_inspect_button"):
             App.get_running_app().refresh_inspect_button()
 
+    def nearby_building(self):
+        # Houses can be examined when standing close to any building edge.
+        for index, (bx, by, bw, bh) in enumerate(self.buildings, start=1):
+            closest_x = max(bx, min(self.player_x, bx+bw))
+            closest_y = max(by, min(self.player_y, by+bh))
+            distance = ((self.player_x-closest_x)**2 + (self.player_y-closest_y)**2) ** .5
+            if distance < .075:
+                return index
+        return None
+
     def near_house(self):
-        return ((self.player_x-self.house_x)**2 + (self.player_y-self.house_y)**2) ** .5 < .13
+        return self.nearby_building() is not None
 
     def redraw(self, *_):
         self.canvas.clear()
@@ -350,8 +381,9 @@ class Podval404App(App):
             self.inspect_button.disabled=not near
 
     def inspect_house(self,*_):
-        if self.world.near_house():
-            self.show_popup("Дом", "Ты осмотрел дом.\\nОн пока молчит. Подозрительно.")
+        building=self.world.nearby_building()
+        if building is not None:
+            self.show_popup(f"Дом №{building}", "Ты внимательно осматриваешь здание.\\nПока ничего необычного не замечено.")
 
     def _update_game_bg(self,instance,value):
         self.game_bg.pos=instance.pos; self.game_bg.size=instance.size
