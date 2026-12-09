@@ -195,6 +195,58 @@ class GameWorld(Widget):
             Color(.10,.13,.16,.10)
             Rectangle(pos=(x,y+h*.34),size=(w,h*.30))
 
+            # Abandoned wrecks, dead trees, rubble and grime: stylized 2D atmosphere.
+            # Rusted cars are drawn as compact top-down silhouettes, keeping the current gameplay view.
+            for cx,cy,cw,ch,rot in [(.115,.19,.075,.038,0),(.69,.44,.062,.032,0),(.84,.72,.055,.030,0),(.37,.31,.048,.026,0)]:
+                Color(.018,.020,.022,.9)
+                Rectangle(pos=(x+w*(cx-.004),y+h*(cy-.005)),size=(w*(cw+.008),h*(ch+.010)))
+                Color(.105,.085,.075,1)
+                Rectangle(pos=(x+w*cx,y+h*cy),size=(w*cw,h*ch))
+                Color(.16,.12,.095,1)
+                Rectangle(pos=(x+w*(cx+cw*.08),y+h*(cy+ch*.12)),size=(w*cw*.84,h*ch*.76))
+                Color(.035,.045,.05,1)
+                Rectangle(pos=(x+w*(cx+cw*.22),y+h*(cy+ch*.20)),size=(w*cw*.56,h*ch*.60))
+                Color(.20,.17,.14,.8)
+                Line(rectangle=(x+w*cx,y+h*cy,w*cw,h*ch),width=.8)
+                Color(.045,.035,.03,1)
+                for wheelx in [cx+cw*.12,cx+cw*.76]:
+                    Rectangle(pos=(x+w*wheelx,y+h*(cy-.003)),size=(w*cw*.12,h*ch*.16))
+                    Rectangle(pos=(x+w*wheelx,y+h*(cy+ch*.84)),size=(w*cw*.12,h*ch*.16))
+                Color(.24,.13,.075,.65)
+                Line(points=[x+w*(cx+cw*.12),y+h*(cy+ch*.18),x+w*(cx+cw*.30),y+h*(cy+ch*.30)],width=.8)
+                Line(points=[x+w*(cx+cw*.62),y+h*(cy+ch*.65),x+w*(cx+cw*.84),y+h*(cy+ch*.82)],width=.7)
+
+            # Bare trees with crooked branches, silhouetted against the gray city.
+            for tx,ty,scale in [(.055,.55,.78),(.24,.72,.60),(.52,.60,.72),(.73,.78,.85),(.91,.57,.70),(.33,.43,.48)]:
+                Color(.025,.027,.029,1)
+                trunkw=w*.004*scale
+                topy=ty+.13*scale
+                Line(points=[x+w*tx,y+h*ty,x+w*(tx-.006*scale),y+h*(ty+.055*scale),x+w*(tx+.002*scale),y+h*topy],width=2.2*scale)
+                branches=[
+                    (tx+.002*scale,topy-.015*scale,tx-.025*scale,topy+.018*scale),
+                    (tx-.003*scale,ty+.075*scale,tx+.025*scale,ty+.105*scale),
+                    (tx-.004*scale,ty+.060*scale,tx-.030*scale,ty+.085*scale),
+                    (tx+.001*scale,ty+.095*scale,tx+.018*scale,ty+.13*scale),
+                    (tx-.006*scale,ty+.045*scale,tx+.012*scale,ty+.070*scale)]
+                for ax,ay,bx,by in branches:
+                    Line(points=[x+w*ax,y+h*ay,x+w*bx,y+h*by],width=1.15*scale)
+
+            # Broken pavement chunks and scattered rubble along the road edges.
+            for rx,ry,rw,rh in [(.285,.23,.018,.010),(.31,.27,.012,.008),(.60,.34,.020,.012),(.65,.38,.010,.007),(.76,.24,.016,.009),(.40,.61,.013,.008),(.54,.70,.019,.010),(.89,.39,.014,.008),(.22,.48,.012,.007),(.47,.29,.016,.009)]:
+                Color(.055,.058,.060,1)
+                Rectangle(pos=(x+w*rx,y+h*ry),size=(w*rw,h*rh))
+                Color(.17,.16,.15,.65)
+                Line(points=[x+w*rx,y+h*(ry+rh*.15),x+w*(rx+rw*.55),y+h*(ry+rh),x+w*(rx+rw),y+h*(ry+rh*.30)],width=.65)
+
+            # Weathered stains and an extra cold fog layer near the horizon.
+            Color(.025,.028,.032,.35)
+            for sx,sy,sw,sh in [(.08,.68,.10,.06),(.61,.66,.12,.05),(.82,.58,.08,.07),(.35,.52,.11,.04),(.48,.84,.13,.035)]:
+                Ellipse(pos=(x+w*sx,y+h*sy),size=(w*sw,h*sh))
+            Color(.34,.36,.38,.055)
+            Rectangle(pos=(x,y+h*.46),size=(w,h*.16))
+            Color(.22,.24,.26,.045)
+            Rectangle(pos=(x,y+h*.56),size=(w,h*.12))
+
             # Player marker: dark shadow, body, coat accent and ring.
             px=x+w*self.player_x; py=y+h*self.player_y
             Color(.012,.015,.02,.85)
