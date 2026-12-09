@@ -89,8 +89,7 @@ class GameWorld(Widget):
                 Rectangle(pos=(x+w*(bx+bw*.55),y+h*(by+bh+.005)),size=(w*bw*.13,h*.018))
 
             # Street asphalt with intersecting roads and worn lane markings.
-            Color(.055,.065,.072,1)
-            Rectangle(pos=(x,y),size=(w,h))
+            # Keep the asphalt only on the actual road lanes; don't paint over the city blocks.
             Color(.085,.095,.10,1)
             Rectangle(pos=(x+w*.075,y),size=(w*.19,h))
             Rectangle(pos=(x+w*.405,y),size=(w*.19,h))
@@ -165,6 +164,35 @@ class GameWorld(Widget):
             Ellipse(pos=(hx+hw*.82,hy+hh*.32),size=(w*.012,h*.018))
             Color(.85,.52,.20,.12)
             Ellipse(pos=(hx+hw*.68,hy+hh*.24),size=(w*.045,h*.06))
+
+            # Additional abandoned homes across the blocks (decorative, not inspectable yet).
+            for ax,ay,aw,ah,roof_color,wall_color in [
+                (.075,.705,.075,.18,(.13,.09,.095),(.12,.105,.105)),
+                (.205,.735,.060,.15,(.08,.075,.085),(.09,.09,.10)),
+                (.555,.705,.070,.19,(.11,.075,.08),(.13,.105,.10)),
+                (.705,.685,.065,.17,(.075,.085,.09),(.10,.11,.12)),
+                (.855,.745,.075,.14,(.12,.09,.075),(.12,.105,.09)),
+                (.055,.105,.070,.16,(.08,.075,.08),(.10,.09,.10)),
+                (.565,.105,.075,.17,(.10,.075,.075),(.12,.10,.10)),
+                (.845,.105,.075,.16,(.075,.085,.09),(.09,.10,.11))
+            ]:
+                # house wall, dark roof silhouette and lit/dark window squares
+                Color(.018,.02,.025,1)
+                Rectangle(pos=(x+w*(ax-.006),y+h*(ay-.008)),size=(w*(aw+.012),h*(ah+.012)))
+                Color(*wall_color,1)
+                Rectangle(pos=(x+w*ax,y+h*ay),size=(w*aw,h*ah))
+                Color(*roof_color,1)
+                Line(points=[x+w*(ax-.012),y+h*(ay+ah),x+w*(ax+aw*.5),y+h*(ay+ah+.035),x+w*(ax+aw+.012),y+h*(ay+ah)],width=2)
+                Color(.045,.05,.06,1)
+                Rectangle(pos=(x+w*(ax+aw*.12),y+h*(ay+ah*.48)),size=(w*aw*.22,h*ah*.20))
+                Rectangle(pos=(x+w*(ax+aw*.62),y+h*(ay+ah*.48)),size=(w*aw*.22,h*ah*.20))
+                Color(.25,.18,.14,.8)
+                Line(rectangle=(x+w*(ax+aw*.12),y+h*(ay+ah*.48),w*aw*.22,h*ah*.20),width=.6)
+                Color(.035,.03,.035,1)
+                Rectangle(pos=(x+w*(ax+aw*.40),y+h*ay),size=(w*aw*.20,h*ah*.34))
+                Color(.16,.17,.18,.7)
+                for band in range(1,5):
+                    Line(points=[x+w*ax,y+h*(ay+ah*band/5),x+w*(ax+aw),y+h*(ay+ah*band/5)],width=.5)
 
             # Lamp posts with stacked halo pools and a cold rim.
             for lx,ly in [(.22,.38),(.77,.58),(.48,.30),(.91,.43),(.12,.62)]:
