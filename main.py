@@ -47,56 +47,57 @@ class GameWorld(Widget):
             Color(.055, .065, .075, .55)
             Rectangle(pos=(x, y+h*.48), size=(w, h*.10))
 
-            # City blocks: layered facades, rooftop silhouettes, ledges and windows.
+            # Buildings arranged into clean blocks, with roads kept clear.
             blocks = [
-                (.015,.69,.115,.28),(.145,.73,.105,.24),(.275,.67,.105,.30),
-                (.535,.70,.115,.27),(.675,.66,.115,.31),(.825,.72,.145,.25),
-                (.015,.075,.105,.27),(.145,.065,.115,.29),(.275,.075,.105,.27),
-                (.535,.07,.12,.28),(.675,.065,.115,.29),(.825,.075,.145,.27)
+                (.006,.625,.062,.315),(.612,.625,.108,.315),(.934,.625,.060,.315),
+                (.006,.055,.062,.315),(.278,.055,.108,.315),(.612,.055,.108,.315),(.934,.055,.060,.315)
             ]
+            palettes=[(.105,.095,.095),(.085,.095,.105),(.12,.105,.09),(.09,.085,.10),(.11,.10,.095),(.08,.095,.10),(.12,.11,.10)]
             for i,(bx,by,bw,bh) in enumerate(blocks):
-                # building shadow and main wall
-                Color(.025,.030,.040,1)
-                Rectangle(pos=(x+w*(bx-.008),y+h*(by-.012)),size=(w*(bw+.016),h*(bh+.018)))
-                wall = [(.075,.085,.10),(.09,.085,.09),(.065,.075,.09),(.105,.095,.10)][i%4]
+                wall=palettes[i]
+                Color(.008,.010,.015,1)
+                Rectangle(pos=(x+w*(bx-.004),y+h*(by-.009)),size=(w*(bw+.008),h*(bh+.014)))
                 Color(*wall,1)
                 Rectangle(pos=(x+w*bx,y+h*by),size=(w*bw,h*bh))
-                # facade side panel, subtle roof lip and horizontal floor bands
-                Color(.045,.05,.065,1)
+                Color(max(.025,wall[0]-.025),max(.025,wall[1]-.025),max(.025,wall[2]-.025),1)
                 Rectangle(pos=(x+w*(bx+bw*.78),y+h*by),size=(w*bw*.22,h*bh))
-                Color(.16,.17,.19,1)
-                Rectangle(pos=(x+w*(bx-.006),y+h*(by+bh-.012)),size=(w*(bw+.012),h*.012))
-                Color(.13,.14,.16,.8)
+                Color(.16,.16,.17,1)
+                Rectangle(pos=(x+w*(bx-.005),y+h*(by+bh-.009)),size=(w*(bw+.010),h*.009))
+                Color(.10,.11,.12,.8)
                 for band in range(1,5):
-                    Line(points=[x+w*bx,y+h*(by+bh*band/5),x+w*(bx+bw),y+h*(by+bh*band/5)],width=.7)
-                # windows, alternating cold dark glass and occasional amber light
-                for row in range(5):
-                    for col in range(4):
-                        wx=bx+bw*(.12+col*.205)
-                        wy=by+bh*(.13+row*.155)
-                        if (i*7+row*3+col*5)%7 in (0,1):
-                            Color(.55,.31,.13,1)
-                        elif (i+row+col)%5==0:
-                            Color(.20,.38,.43,1)
-                        else:
-                            Color(.025,.045,.065,1)
-                        Rectangle(pos=(x+w*wx,y+h*wy),size=(w*bw*.105,h*bh*.085))
-                        Color(.18,.20,.22,.8)
-                        Line(rectangle=(x+w*wx,y+h*wy,w*bw*.105,h*bh*.085),width=.55)
-                # rooftop antennas / vents
-                Color(.11,.12,.14,1)
-                Line(points=[x+w*(bx+bw*.30),y+h*(by+bh),x+w*(bx+bw*.30),y+h*(by+bh+.025)],width=1)
-                Rectangle(pos=(x+w*(bx+bw*.55),y+h*(by+bh+.005)),size=(w*bw*.13,h*.018))
+                    Line(points=[x+w*(bx+.005),y+h*(by+bh*band/5),x+w*(bx+bw*.77),y+h*(by+bh*band/5)],width=.65)
+                rows=4
+                cols=2 if bw<.08 else 3
+                for row in range(rows):
+                    for col in range(cols):
+                        wx=bx+bw*(.13+col*(.68/max(1,cols-1)))
+                        wy=by+bh*(.12+row*.19)
+                        choice=(i*5+row*3+col*2)%11
+                        if choice in (0,4): Color(.43,.24,.12,1)
+                        elif choice==7: Color(.16,.30,.34,1)
+                        else: Color(.018,.030,.043,1)
+                        ww=bw*.19 if cols==2 else bw*.15
+                        wh=bh*.105
+                        Rectangle(pos=(x+w*wx,y+h*wy),size=(w*ww,h*wh))
+                        Color(.17,.18,.19,.75)
+                        Line(rectangle=(x+w*wx,y+h*wy,w*ww,h*wh),width=.55)
+                        Color(.07,.08,.09,.8)
+                        Line(points=[x+w*(wx+ww*.5),y+h*wy,x+w*(wx+ww*.5),y+h*(wy+wh)],width=.45)
+                Color(.055,.065,.075,1)
+                Rectangle(pos=(x+w*(bx+bw*.18),y+h*(by+bh+.004)),size=(w*bw*.20,h*.012))
+                Color(.13,.14,.15,1)
+                Line(points=[x+w*(bx+bw*.62),y+h*(by+bh),x+w*(bx+bw*.62),y+h*(by+bh+.025)],width=1)
+                Line(points=[x+w*(bx+bw*.58),y+h*(by+bh+.018),x+w*(bx+bw*.66),y+h*(by+bh+.018)],width=.7)
 
             # Street asphalt with intersecting roads and worn lane markings.
             # Keep the asphalt only on the actual road lanes; don't paint over the city blocks.
-            Color(.085,.095,.10,1)
+            Color(.105,.115,.12,1)
             Rectangle(pos=(x+w*.075,y),size=(w*.19,h))
             Rectangle(pos=(x+w*.405,y),size=(w*.19,h))
             Rectangle(pos=(x+w*.735,y),size=(w*.19,h))
             Rectangle(pos=(x,y+h*.405),size=(w,h*.19))
             # sidewalks and curb strips
-            Color(.19,.19,.18,1)
+            Color(.22,.22,.21,1)
             for sx in [.075,.265,.405,.595,.735,.925]:
                 Rectangle(pos=(x+w*(sx-.008),y),size=(w*.008,h))
                 Rectangle(pos=(x+w*(sx),y),size=(w*.006,h))
@@ -164,35 +165,6 @@ class GameWorld(Widget):
             Ellipse(pos=(hx+hw*.82,hy+hh*.32),size=(w*.012,h*.018))
             Color(.85,.52,.20,.12)
             Ellipse(pos=(hx+hw*.68,hy+hh*.24),size=(w*.045,h*.06))
-
-            # Additional abandoned homes across the blocks (decorative, not inspectable yet).
-            for ax,ay,aw,ah,roof_color,wall_color in [
-                (.075,.705,.075,.18,(.13,.09,.095),(.12,.105,.105)),
-                (.205,.735,.060,.15,(.08,.075,.085),(.09,.09,.10)),
-                (.555,.705,.070,.19,(.11,.075,.08),(.13,.105,.10)),
-                (.705,.685,.065,.17,(.075,.085,.09),(.10,.11,.12)),
-                (.855,.745,.075,.14,(.12,.09,.075),(.12,.105,.09)),
-                (.055,.105,.070,.16,(.08,.075,.08),(.10,.09,.10)),
-                (.565,.105,.075,.17,(.10,.075,.075),(.12,.10,.10)),
-                (.845,.105,.075,.16,(.075,.085,.09),(.09,.10,.11))
-            ]:
-                # house wall, dark roof silhouette and lit/dark window squares
-                Color(.018,.02,.025,1)
-                Rectangle(pos=(x+w*(ax-.006),y+h*(ay-.008)),size=(w*(aw+.012),h*(ah+.012)))
-                Color(*wall_color,1)
-                Rectangle(pos=(x+w*ax,y+h*ay),size=(w*aw,h*ah))
-                Color(*roof_color,1)
-                Line(points=[x+w*(ax-.012),y+h*(ay+ah),x+w*(ax+aw*.5),y+h*(ay+ah+.035),x+w*(ax+aw+.012),y+h*(ay+ah)],width=2)
-                Color(.045,.05,.06,1)
-                Rectangle(pos=(x+w*(ax+aw*.12),y+h*(ay+ah*.48)),size=(w*aw*.22,h*ah*.20))
-                Rectangle(pos=(x+w*(ax+aw*.62),y+h*(ay+ah*.48)),size=(w*aw*.22,h*ah*.20))
-                Color(.25,.18,.14,.8)
-                Line(rectangle=(x+w*(ax+aw*.12),y+h*(ay+ah*.48),w*aw*.22,h*ah*.20),width=.6)
-                Color(.035,.03,.035,1)
-                Rectangle(pos=(x+w*(ax+aw*.40),y+h*ay),size=(w*aw*.20,h*ah*.34))
-                Color(.16,.17,.18,.7)
-                for band in range(1,5):
-                    Line(points=[x+w*ax,y+h*(ay+ah*band/5),x+w*(ax+aw),y+h*(ay+ah*band/5)],width=.5)
 
             # Lamp posts with stacked halo pools and a cold rim.
             for lx,ly in [(.22,.38),(.77,.58),(.48,.30),(.91,.43),(.12,.62)]:
