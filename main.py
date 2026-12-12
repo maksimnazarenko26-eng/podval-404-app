@@ -278,6 +278,38 @@ class GameWorld(Widget):
             Color(.22,.24,.26,.045)
             Rectangle(pos=(x,y+h*.56),size=(w,h*.12))
 
+            # Additional visual pass: damaged signs, boarded windows, cables and rain streaks.
+            # Rusty street signs and bent poles add scale to the deserted streets.
+            for sx, sy, sw, sh in [(.285,.58,.038,.022),(.605,.42,.045,.020),(.925,.50,.032,.018)]:
+                Color(.025,.028,.03,1)
+                Line(points=[x+w*(sx+.006),y+h*(sy-.045),x+w*(sx+.006),y+h*(sy+.018)],width=1.5)
+                Color(.16,.13,.11,1)
+                Rectangle(pos=(x+w*sx,y+h*sy),size=(w*sw,h*sh))
+                Color(.28,.24,.19,.85)
+                Line(rectangle=(x+w*sx,y+h*sy,w*sw,h*sh),width=.8)
+                Color(.07,.075,.08,1)
+                Line(points=[x+w*(sx+.004),y+h*(sy+.004),x+w*(sx+sw-.004),y+h*(sy+sh-.004)],width=.7)
+                Line(points=[x+w*(sx+sw-.004),y+h*(sy+.004),x+w*(sx+.004),y+h*(sy+sh-.004)],width=.7)
+
+            # Cable lines hanging between the dark apartment blocks.
+            Color(.012,.016,.020,.9)
+            for cable in [(.07,.91,.27,.87),(.72,.91,.93,.88),(.07,.12,.27,.16),(.72,.13,.93,.18)]:
+                ax,ay,bx,by=cable
+                Line(points=[x+w*ax,y+h*ay,x+w*((ax+bx)*.5),y+h*((ay+by)*.5-.018),x+w*bx,y+h*by],width=1.0)
+            # Torn posters and peeling paint on several facades.
+            for px,py,pw,ph in [(.018,.79,.018,.035),(.625,.75,.025,.042),(.945,.70,.014,.030),(.29,.18,.022,.034),(.64,.20,.020,.028)]:
+                Color(.19,.16,.13,.72)
+                Rectangle(pos=(x+w*px,y+h*py),size=(w*pw,h*ph))
+                Color(.30,.27,.22,.42)
+                Line(points=[x+w*px,y+h*(py+ph*.72),x+w*(px+pw*.6),y+h*(py+ph*.45),x+w*(px+pw),y+h*(py+ph*.9)],width=.7)
+                Color(.045,.05,.055,.8)
+                Line(points=[x+w*(px+pw*.2),y+h*py,x+w*(px+pw*.7),y+h*(py+ph*.35)],width=.6)
+
+            # Thin rain streaks catch the faint street lighting.
+            Color(.24,.29,.32,.16)
+            for rx,ry,rl in [(.14,.82,.035),(.39,.91,.028),(.56,.77,.042),(.81,.88,.030),(.94,.29,.038),(.24,.31,.025),(.68,.53,.033),(.49,.22,.027)]:
+                Line(points=[x+w*rx,y+h*ry,x+w*(rx-.006),y+h*(ry-rl)],width=.55)
+
             # Player marker: compact figure without the surrounding circle.
             px=x+w*self.player_x; py=y+h*self.player_y
             Color(.012,.015,.02,.85)
